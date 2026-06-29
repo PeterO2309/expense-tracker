@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Budgets - Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-piggy-bank"></i> Budget Management</h1>
+    <a href="{{ url_for('budget.add') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Add Budget
+    </a>
+</div>
+
+<!-- Month/Year Selector -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-5">
+                <label for="month" class="form-label">Month</label>
+                <select name="month" id="month" class="form-select">
+                    {% for m in range(1, 13) %}
+                    <option value="{{ m }}" {% if month == m %}selected{% endif %}>
+                        {{ ['January', 'February', 'March', 'April', 'May', 'June', 
+                            'July', 'August', 'September', 'October', 'November', 'December'][m-1] }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label for="year" class="form-label">Year</label>
+                <select name="year" id="year" class="form-select">
+                    {% for y in range(2020, 2031) %}
+                    <option value="{{ y }}" {% if year == y %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> View
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Budget List -->
+{% if budgets %}
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Budget Amount</th>
+                        <th>Spent</th>
+                        <th>Remaining</th>
+                        <th>Progress</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for budget in budgets %}
+                    <tr>
+                        <td><strong>{{ budget.category.name if budget.category else 'Unknown' }}</strong></td>
+                        <td>{{ budget.amount|currency }}</td>
+                        <td class="text-danger">{{ budget.spent|currency }}</td>
+                        <td class="{% if budget.remaining < 0 %}text-danger{% else %}text-success{% endif %}">
+                            {{ budget.remaining|currency }}
+                        </td>
+                        <td>
+                            {% set percentage = (budget.spent / budget.amount * 100) if budget.amount > 0 else 0 %}
+                            <div class="progress" style="height: 25px;">
+                                <div class="progress-bar {% if percentage > 100 %}bg-danger{% elif percentage > 80 %}bg-warning{% else %}bg-success{% endif %}" 
+                                     role="progressbar" 
+                                     style="width: {{ [percentage, 100]|min }}%"
+                                     aria-valuenow="{{ percentage }}" 
+                                     aria-valuemin="0" 
+                                     aria-valuemax="100">
+                                    {{ "%.0f"|format(percentage) }}%
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('budget.edit', id=budget.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form method="post" action="{{ url_for('budget.delete', id=budget.id) }}" class="d-inline" 
+                                  onsubmit="return confirm('Are you sure you want to delete this budget?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="table-secondary">
+                        <th>Total</th>
+                        <th>{{ (budgets|sum(attribute='amount'))|currency }}</th>
+                        <th class="text-danger">{{ (budgets|sum(attribute='spent'))|currency }}</th>
+                        <th class="{% if (budgets|sum(attribute='amount') - budgets|sum(attribute='spent')) < 0 %}text-danger{% else %}text-success{% endif %}">
+                            {{ (budgets|sum(attribute='amount') - budgets|sum(attribute='spent'))|currency }}
+                        </th>
+                        <th colspan="2"></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i> No budgets set for {{ ['January', 'February', 'March', 'April', 'May', 'June', 
+        'July', 'August', 'September', 'October', 'November', 'December'][month-1] }} {{ year }}. 
+    <a href="{{ url_for('budget.add') }}">Create your first budget</a>
+</div>
+{% endif %}
+
+<!-- Available Categories -->
+{% if categories %}
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-list-ul"></i> Available Categories</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for category in categories %}
+            <div class="col-md-3 mb-2">
+                <span class="badge bg-secondary">{{ category.name }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

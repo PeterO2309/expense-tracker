@@ -1,0 +1,18 @@
+{# Currency formatting macros - uses format_currency filter #}
+
+{% macro display_amount(amount, show_sign=False) %}
+    {% if show_sign %}
+        {% if amount >= 0 %}+{% endif %}
+    {% endif %}
+    {{ amount|currency }}
+{% endmacro %}
+
+{% macro currency_input(name, value='', required=False, min='0.01', step='0.01') %}
+    {% set symbol = (0|currency).replace('0.00', '').strip() %}
+    <div class="input-group">
+        <span class="input-group-text">{{ symbol }}</span>
+        <input type="number" class="form-control" name="{{ name }}"
+               value="{{ value }}" step="{{ step }}" min="{{ min }}"
+               {% if required %}required{% endif %} placeholder="0.00">
+    </div>
+{% endmacro %}

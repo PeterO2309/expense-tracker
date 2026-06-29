@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% import 'macros/currency.html' as currency %}
+
+{% block title %}Edit Income - Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-pencil"></i> Edit Income</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div class="mb-3">
+                        <label for="source" class="form-label">Source <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="source" name="source" required 
+                               value="{{ income.source }}" placeholder="e.g., Salary, Freelance, Investment">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="amount" class="form-label">Amount <span class="text-danger">*</span></label>
+                        {{ currency.currency_input('amount', value=income.amount, required=True) }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="date" class="form-label">Date <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="date" name="date" required 
+                               value="{{ income.date.strftime('%Y-%m-%d') }}">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" 
+                                  placeholder="Optional notes about this income">{{ income.description or '' }}</textarea>
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="is_recurring" name="is_recurring"
+                               {% if income.is_recurring %}checked{% endif %}>
+                        <label class="form-check-label" for="is_recurring">
+                            This is a recurring income
+                        </label>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('income.index') }}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Update Income
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
